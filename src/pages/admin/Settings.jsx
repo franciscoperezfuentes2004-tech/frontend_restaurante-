@@ -447,7 +447,7 @@ export default function Settings() {
       setSecondaryColor(loadedApoyo || '#06b6d4')
       setUseSecondary(Boolean(loadedApoyo))
       
-      setActiveDelivery(Boolean(d.activar_delivery ?? d.active_delivery ?? true))
+      setActiveDelivery(Boolean(d.is_delivery_active ?? d.delivery_activo ?? d.activar_delivery ?? d.active_delivery ?? true))
       setDeliveryFee(loadedFee.toString())
       setFreeDeliveryOver(loadedFree.toString())
 
@@ -662,6 +662,14 @@ export default function Settings() {
       })
 
       await updateConfiguracion({
+        // Campos que exige PUT /admin/configuracion (NUEVOS)
+        business_name: currentName,
+        theme: bgColorTheme,
+        primary_color: currentBrand,
+        is_delivery_active: Boolean(activeDelivery),
+        fixed_delivery_fee: currentFee,
+        free_delivery_threshold: currentFree,
+        // Campos existentes: NO quitar ni renombrar
         fondo_sistema: bgColor,
         color_fondo: bgColor,
         color_primario: currentBrand,
