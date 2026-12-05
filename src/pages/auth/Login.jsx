@@ -152,7 +152,7 @@ export default function Login() {
       }
 
       const roleRedirects = {
-        super_admin: '/admin/dashboard',
+        super_admin: '/super-admin/consolidado',
         admin:       '/admin/dashboard',
         gerente:     '/admin/dashboard',
         cajero:      '/admin/dashboard',

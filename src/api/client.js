@@ -2,19 +2,29 @@ import axios from 'axios'
 
 export const getActiveSucursalId = () => {
   try {
-    const explicitId = localStorage.getItem('sucursal_activa_id')
+    const rawExplicitId = localStorage.getItem('sucursal_activa_id')
       || localStorage.getItem('active_sucursal_id')
       || localStorage.getItem('current_sucursal_id')
       || localStorage.getItem('sucursal_id')
       || sessionStorage.getItem('sucursal_activa_id')
       || sessionStorage.getItem('current_sucursal_id')
 
+    const explicitId = rawExplicitId && rawExplicitId !== 'null' && rawExplicitId !== 'undefined' && rawExplicitId.trim() !== ''
+      ? rawExplicitId.trim()
+      : null
+
     if (explicitId) return explicitId
 
     const userStr = localStorage.getItem('aurum_user')
     if (userStr) {
       const userObj = JSON.parse(userStr)
-      return userObj?.sucursal_id || userObj?.branch_id || null
+      if (userObj?.role === 'super_admin') {
+        return null
+      }
+      const fallbackId = userObj?.sucursal_id || userObj?.branch_id || null
+      return fallbackId && String(fallbackId) !== 'null' && String(fallbackId) !== 'undefined'
+        ? fallbackId
+        : null
     }
   } catch {
     return null
@@ -30,6 +40,8 @@ axios.interceptors.request.use(config => {
     const sucursalId = getActiveSucursalId();
     if (sucursalId) {
         config.headers['X-Sucursal-ID'] = sucursalId;
+    } else if (config.headers && 'X-Sucursal-ID' in config.headers) {
+        delete config.headers['X-Sucursal-ID'];
     }
     return config;
 });
@@ -46,10 +58,12 @@ const client = axios.create({
 client.interceptors.request.use(
   config => {
     try {
-      // Inyectar sucursal activa en header X-Sucursal-ID
+      // Inyectar sucursal activa en header X-Sucursal-ID (omitir si es super_admin sin sucursal seleccionada)
       const sucursalId = getActiveSucursalId()
       if (sucursalId) {
         config.headers['X-Sucursal-ID'] = sucursalId
+      } else if (config.headers && 'X-Sucursal-ID' in config.headers) {
+        delete config.headers['X-Sucursal-ID']
       }
 
       const isPublicEndpoint = config.skipAuth || config.url?.startsWith('/public') || config.url?.startsWith('public')
