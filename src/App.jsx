@@ -1,10 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import AdminLayout from './layouts/AdminLayout'
+import SuperAdminLayout from './layouts/SuperAdminLayout'
 import KitchenLayout from './layouts/KitchenLayout'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 import RoleGuard from './components/shared/RoleGuard'
 import { ThemeProvider } from './context/ThemeContext'
 import { CalendarProvider } from './context/CalendarContext'
+import { SucursalProvider } from './context/SucursalContext'
 
 import Dashboard     from './pages/admin/Dashboard'
 import Categories    from './pages/admin/Categories'
@@ -25,6 +27,9 @@ import LandingPersonalizar from './pages/admin/LandingPersonalizar'
 import Audit         from './pages/admin/Audit'
 import UsersRoles    from './pages/admin/UsersRoles'
 import Permissions   from './pages/admin/Permissions'
+import PanelConsolidado from './pages/super-admin/PanelConsolidado'
+import GestionSucursales from './pages/super-admin/GestionSucursales'
+import ReportesComparativos from './pages/super-admin/ReportesComparativos'
 import Sales         from './pages/admin/finances/Sales'
 import Payments      from './pages/admin/finances/Payments'
 import Reports       from './pages/admin/finances/Reports'
@@ -94,6 +99,24 @@ export default function App() {
               <Route path="finances/payments" element={<Payments />} />
               <Route path="finances/reports"  element={<Reports />} />
               <Route path="finances/costs"    element={<Costs />} />
+            </Route>
+
+            <Route
+              path="/super-admin"
+              element={
+                <ProtectedRoute>
+                  <RoleGuard allowedRoles={['super_admin']} strict>
+                    <SucursalProvider>
+                      <SuperAdminLayout />
+                    </SucursalProvider>
+                  </RoleGuard>
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Navigate to="consolidado" replace />} />
+              <Route path="consolidado" element={<PanelConsolidado />} />
+              <Route path="sucursales" element={<GestionSucursales />} />
+              <Route path="reportes" element={<ReportesComparativos />} />
             </Route>
 
             <Route

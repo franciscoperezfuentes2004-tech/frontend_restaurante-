@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { hasPermission } from '../../services/auth'
 import LoaderGlobal from '../ui/LoaderGlobal'
 
-export default function RoleGuard({ allowedRoles, requiredPermission, children }) {
+export default function RoleGuard({ allowedRoles, requiredPermission, strict = false, children }) {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
 
@@ -18,7 +18,7 @@ export default function RoleGuard({ allowedRoles, requiredPermission, children }
   const userRole = typeof user.role === 'string' ? user.role : (Array.isArray(user.roles) ? user.roles[0] : '')
   const userRoles = (typeof user.roles === 'string' ? user.roles.split(',') : (Array.isArray(user.roles) ? user.roles : (userRole ? [userRole] : []))) || []
 
-  if (userRole === 'super_admin' || userRole === 'admin' || userRoles.includes('super_admin') || userRoles.includes('admin')) {
+  if (!strict && (userRole === 'super_admin' || userRole === 'admin' || userRoles.includes('super_admin') || userRoles.includes('admin'))) {
     return children
   }
 
